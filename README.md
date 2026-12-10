@@ -2,7 +2,7 @@
 
 **Qui joue, qui regarde, à quel prix : une plateforme de données temps réel sur 150 jeux indépendants, de Steam et Twitch jusqu'à un entrepôt Snowflake.**
 
-![CI](https://github.com/Mael8zinsou/gamelens-bloc4_0/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Mael8zinsou/gamelens/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Kafka](https://img.shields.io/badge/Kafka-KRaft-black)
 ![Airflow](https://img.shields.io/badge/Airflow-3.1-017CEE)
