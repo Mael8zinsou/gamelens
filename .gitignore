@@ -48,3 +48,6 @@ CLAUDE.md
 # Fichiers de verrouillage crees par PowerPoint et Word quand un document
 # est ouvert. Temporaires, invisibles, et sans interet pour le depot.
 ~$*
+
+# Sauvegardes de donnees produites par entrepot/exporter_gold.py
+exports/

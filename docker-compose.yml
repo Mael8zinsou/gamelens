@@ -393,6 +393,8 @@ services:
       # poste pour etre versionne.
       - ./outils:/projet/outils:ro
       - ./docs/annexes:/projet/docs/annexes
+      # Sauvegardes de l'entrepot (entrepot/exporter_gold.py), ignorees par git.
+      - ./exports:/projet/exports
       # La cle privee est montee en lecture seule et n'entre jamais dans l'image.
       - ./secrets:/projet/secrets:ro
     working_dir: /projet
