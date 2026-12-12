@@ -71,14 +71,23 @@ def journalier(joueurs: pd.DataFrame, twitch: pd.DataFrame) -> pd.DataFrame:
     return tout.sort_values(["steam_appid", "day"]).reset_index(drop=True)
 
 
+def fenetres(jour: pd.DataFrame) -> tuple[set[str], set[str]]:
+    """Les 7 derniers jours calendaires et les 7 precedents, a partir du dernier jour."""
+    fin = pd.Timestamp(jour["day"].max())
+    jours = [(fin - pd.Timedelta(days=i)).strftime("%Y-%m-%d") for i in range(14)]
+    return set(jours[:7]), set(jours[7:])
+
+
 def variation_7j(jour: pd.DataFrame) -> dict[int, float]:
-    """Moyenne des 7 derniers jours contre les 7 precedents, en pourcentage."""
+    """Moyenne des 7 derniers jours calendaires contre les 7 precedents, en pourcentage.
+
+    Des fenetres calendaires, et non les 14 derniers jours de donnees : l'historique
+    importe a des trous de plusieurs semaines, qu'il ne faut pas comparer comme
+    s'ils etaient contigus.
+    """
     if jour.empty:
         return {}
-    jours = sorted(jour["day"].unique())
-    if len(jours) < 10:
-        return {}
-    recents, precedents = set(jours[-7:]), set(jours[-14:-7])
+    recents, precedents = fenetres(jour)
     resultat = {}
     for appid, g in jour.groupby("steam_appid"):
         a = g[g["day"].isin(recents)]["avg_player_count"].dropna()
@@ -158,13 +167,22 @@ def construire() -> dict:
                 }
             )
 
+    # Series sur le calendrier complet, jours sans releve a null : un trou de
+    # collecte reste visible au lieu d'etre comprime par l'axe.
     series = {}
-    for appid, g in jour.groupby("steam_appid"):
-        series[str(int(appid))] = {
-            "jours": g["day"].tolist(),
-            "joueurs": [None if pd.isna(v) else round(float(v)) for v in g["avg_player_count"]],
-            "spectateurs": [None if pd.isna(v) else round(float(v)) for v in g["avg_viewer_count"]],
-        }
+    if not jour.empty:
+        calendrier = pd.date_range(jour["day"].min(), jour["day"].max(), freq="D").strftime(
+            "%Y-%m-%d"
+        )
+        for appid, g in jour.groupby("steam_appid"):
+            g = g.set_index("day").reindex(calendrier)
+            series[str(int(appid))] = {
+                "jours": list(calendrier),
+                "joueurs": [None if pd.isna(v) else round(float(v)) for v in g["avg_player_count"]],
+                "spectateurs": [
+                    None if pd.isna(v) else round(float(v)) for v in g["avg_viewer_count"]
+                ],
+            }
 
     return {
         "maj": maj,

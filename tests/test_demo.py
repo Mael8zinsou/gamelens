@@ -136,6 +136,10 @@ def test_historique_complete_sans_doublon(tmp_path, monkeypatch):
     ).to_csv(tmp_path / "historique" / "popularite_journaliere.csv", index=False)
     d = construire_site.construire()
     serie = d["series"]["504230"]
-    assert serie["jours"] == ["2026-09-01", "2026-11-01", "2026-11-02"]
+    # Calendrier complet : le trou de septembre a novembre reste visible (null).
+    assert serie["jours"][0] == "2026-09-01" and serie["jours"][-1] == "2026-11-02"
+    assert len(serie["jours"]) == 63
+    assert serie["joueurs"][0] == 900 and serie["joueurs"][1] is None
     # Le jour present des deux cotes garde la valeur de la collecte en cours.
-    assert serie["joueurs"][1] == 500
+    assert serie["joueurs"][serie["jours"].index("2026-11-01")] == 500
+    assert d["nb_jours"] == 3

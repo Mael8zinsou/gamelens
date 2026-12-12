@@ -75,7 +75,7 @@
 
   <section>
     <h2>Évolution d'un jeu</h2>
-    <p class="aide">Moyenne journalière des joueurs Steam, puis de l'audience Twitch quand elle est collectée.</p>
+    <p class="aide">Moyenne journalière des joueurs Steam, puis de l'audience Twitch. Les trous correspondent aux jours sans collecte (la plateforme d'origine a tourné d'août à septembre 2026, la collecte horaire a repris le 12 décembre).</p>
     <select id="choix-jeu" aria-label="Choisir un jeu"></select>
     <div class="cadre"><canvas id="graphe-joueurs" role="img" aria-label="Joueurs par jour"></canvas></div>
     <div class="cadre" id="cadre-spectateurs" style="margin-top:16px"><canvas id="graphe-spectateurs" role="img" aria-label="Spectateurs Twitch par jour"></canvas></div>
@@ -117,7 +117,7 @@ const tuiles = [
   [fr.format(D.nb_titres), "jeux suivis"],
   [fr.format(D.joueurs_total), "joueurs connectés au dernier relevé"],
   [fr.format(D.promos.length), "jeux en promotion"],
-  [fr.format(D.nb_jours), "jours d'historique"],
+  [fr.format(D.nb_jours), "jours de relevés"],
 ];
 el("tuiles").innerHTML = tuiles.map(([v, l]) =>
   `<div class="tuile"><div class="valeur">${v}</div><div class="libelle">${l}</div></div>`).join("");
@@ -160,7 +160,7 @@ if (D.classement.length) choix.value = String(D.classement[0].appid);
 
 const ligne = (canvas, couleur, unite) => new Chart(canvas, {
   type: "line", data: { labels: [], datasets: [{ data: [], borderColor: couleur, backgroundColor: couleur,
-    borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, spanGaps: true, tension: 0.2 }] },
+    borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: false, tension: 0.2 }] },
   options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
     scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
               y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { callback: v => fr.format(v) },
