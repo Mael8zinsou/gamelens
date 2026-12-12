@@ -14,7 +14,7 @@ name: Demo
 
 on:
   schedule:
-    - cron: "17 * * * *"   # joueurs et audience, toutes les heures
+    - cron: "23 * * * *"   # joueurs et audience, toutes les heures
     - cron: "47 5 * * *"   # prix, une fois par jour
   workflow_dispatch:
     inputs:
