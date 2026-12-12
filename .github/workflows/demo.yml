@@ -1,0 +1,85 @@
+# ============================================================================
+# GameLens - demonstration publique
+# ----------------------------------------------------------------------------
+# Collecte legere toutes les heures (joueurs Steam, audience Twitch si les cles
+# sont presentes), prix Steam une fois par jour, releves ajoutes aux CSV de
+# data/ puis page publique reconstruite et deployee sur GitHub Pages.
+#
+# Prerequis cote depot :
+#   * Settings > Pages > Source : GitHub Actions
+#   * facultatif : secrets TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET
+# ============================================================================
+
+name: Demo
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # joueurs et audience, toutes les heures
+    - cron: "47 5 * * *"   # prix, une fois par jour
+  workflow_dispatch:
+    inputs:
+      prix:
+        description: "Collecter aussi les prix"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.3 pandas==2.2.2
+
+      - name: Collecte
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: |
+          if [ "${{ github.event.schedule }}" = "47 5 * * *" ] || [ "${{ inputs.prix }}" = "true" ]; then
+            python demo/collecter.py --prix
+          else
+            python demo/collecter.py
+          fi
+
+      - name: Versionner les releves
+        run: |
+          git config user.name "gamelens-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "Aucun releve nouveau"; exit 0; fi
+          git commit -m "data: releves du $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for essai in 1 2 3; do
+            git pull --rebase --quiet && git push --quiet && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Construire la page
+        run: python demo/construire_site.py
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploiement:
+    needs: collecte
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

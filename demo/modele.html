@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLens · Qui joue, qui regarde, à quel prix</title>
+<meta name="description" content="Suivi quotidien de 150 jeux indépendants sur Steam et Twitch : joueurs, audience, prix et promotions.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4; --surface-1: #ffffff; --bord: #e4e4e0;
+    --text-primary: #191919; --text-secondary: #666666; --grille: #ececec;
+    --series-1: #257de0; --series-2: #f47230;
+    --hausse: #008a17; --baisse: #c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111; --surface-1: #191919; --bord: #2c2c2c;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --grille: #2a2a2a;
+      --series-1: #338ced; --series-2: #e76624;
+      --hausse: #0aac23; --baisse: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--surface-0); color: var(--text-primary); }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+  header h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--text-secondary); }
+  .maj { font-size: 13px; margin-top: 8px !important; }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 24px 0; }
+  .tuile, section { background: var(--surface-1); border: 1px solid var(--bord); border-radius: 10px; }
+  .tuile { padding: 16px; }
+  .tuile .valeur { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tuile .libelle { color: var(--text-secondary); font-size: 13px; }
+  section { padding: 20px; margin-bottom: 16px; }
+  section h2 { font-size: 17px; margin: 0 0 4px; }
+  section .aide { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
+  .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grille2 { grid-template-columns: 1fr; } }
+  .grille2 section { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--bord); font-size: 14px; }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.n, th.n { text-align: right; }
+  .hausse { color: var(--hausse); } .baisse { color: var(--baisse); }
+  .vide { color: var(--text-secondary); font-style: italic; }
+  select { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--bord);
+           background: var(--surface-1); color: var(--text-primary); margin-bottom: 12px; max-width: 100%; }
+  .cadre { position: relative; height: 260px; }
+  .cadre.haut { height: 460px; }
+  footer { color: var(--text-secondary); font-size: 13px; margin-top: 28px; }
+  footer a, header a { color: var(--series-1); }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>GameLens</h1>
+    <p>Qui joue, qui regarde, à quel prix : 150 jeux indépendants suivis chaque heure sur Steam et Twitch.</p>
+    <p class="maj" id="maj"></p>
+  </header>
+
+  <div class="tuiles" id="tuiles"></div>
+
+  <section>
+    <h2>Les plus joués en ce moment</h2>
+    <p class="aide">Joueurs connectés au dernier relevé. La variation compare la moyenne des 7 derniers jours aux 7 précédents.</p>
+    <div class="cadre haut"><canvas id="graphe-top" role="img" aria-label="Classement des 15 jeux les plus joués"></canvas></div>
+    <details><summary>Voir le tableau</summary><table id="table-top"></table></details>
+  </section>
+
+  <section>
+    <h2>Évolution d'un jeu</h2>
+    <p class="aide">Moyenne journalière des joueurs Steam, puis de l'audience Twitch quand elle est collectée.</p>
+    <select id="choix-jeu" aria-label="Choisir un jeu"></select>
+    <div class="cadre"><canvas id="graphe-joueurs" role="img" aria-label="Joueurs par jour"></canvas></div>
+    <div class="cadre" id="cadre-spectateurs" style="margin-top:16px"><canvas id="graphe-spectateurs" role="img" aria-label="Spectateurs Twitch par jour"></canvas></div>
+  </section>
+
+  <div class="grille2">
+    <section>
+      <h2>Promotions en cours</h2>
+      <p class="aide">Dernier prix relevé sur Steam France.</p>
+      <table id="table-promos"></table>
+    </section>
+    <section>
+      <h2>Plus regardés que joués</h2>
+      <p class="aide">Spectateurs Twitch par joueur Steam, sur 7 jours. Un ratio élevé signale un jeu dont on parle plus qu'on n'y joue.</p>
+      <table id="table-regardes"></table>
+    </section>
+  </div>
+
+  <footer>
+    Données : API publiques Steam et Twitch, collectées par GitHub Actions et publiées dans le dépôt.
+    Plateforme complète (Kafka, Airflow, Snowflake, dbt) et code : <a href="https://github.com/Mael8zinsou/gamelens">github.com/Mael8zinsou/gamelens</a>.
+    Réalisé par Maël Mike Zinsou.
+  </footer>
+</main>
+
+<script>
+"use strict";
+const D = __DONNEES__;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr = new Intl.NumberFormat("fr-FR");
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+el("maj").textContent = D.maj
+  ? "Dernier relevé : " + new Date(D.maj).toLocaleString("fr-FR", {dateStyle: "long", timeStyle: "short"})
+  : "Collecte en cours de démarrage.";
+
+const tuiles = [
+  [fr.format(D.nb_titres), "jeux suivis"],
+  [fr.format(D.joueurs_total), "joueurs connectés au dernier relevé"],
+  [fr.format(D.promos.length), "jeux en promotion"],
+  [fr.format(D.nb_jours), "jours d'historique"],
+];
+el("tuiles").innerHTML = tuiles.map(([v, l]) =>
+  `<div class="tuile"><div class="valeur">${v}</div><div class="libelle">${l}</div></div>`).join("");
+
+Chart.defaults.font.family = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+Chart.defaults.color = css("--text-secondary");
+Chart.defaults.borderColor = css("--grille");
+Chart.defaults.plugins.legend.display = false;
+
+const variation = v => v == null ? "" :
+  `<span class="${v >= 0 ? "hausse" : "baisse"}">${v >= 0 ? "▲" : "▼"} ${fr.format(Math.abs(v))} %</span>`;
+
+const premiers = D.classement.slice(0, 15);
+new Chart(el("graphe-top"), {
+  type: "bar",
+  data: { labels: premiers.map(j => j.nom), datasets: [{ data: premiers.map(j => j.joueurs),
+    backgroundColor: css("--series-1"), borderRadius: 4, barPercentage: 0.7, categoryPercentage: 0.9 }] },
+  options: { indexAxis: "y", maintainAspectRatio: false,
+    scales: { x: { grid: { color: css("--grille") }, ticks: { callback: v => fr.format(v) } },
+              y: { grid: { display: false }, ticks: { color: css("--text-primary") } } },
+    plugins: { tooltip: { callbacks: { label: c => fr.format(c.parsed.x) + " joueurs" } } } }
+});
+el("table-top").innerHTML = "<tr><th>Jeu</th><th class='n'>Joueurs</th><th class='n'>7 jours</th></tr>" +
+  D.classement.map(j => `<tr><td>${esc(j.nom)}</td><td class="n">${fr.format(j.joueurs)}</td><td class="n">${variation(j.variation)}</td></tr>`).join("");
+
+el("table-promos").innerHTML = D.promos.length
+  ? "<tr><th>Jeu</th><th class='n'>Prix</th><th class='n'>Remise</th></tr>" + D.promos.slice(0, 12).map(p =>
+      `<tr><td>${esc(p.nom)}</td><td class="n">${p.prix.toLocaleString("fr-FR", {style: "currency", currency: "EUR"})}</td><td class="n">−${p.remise} %</td></tr>`).join("")
+  : "<tr><td class='vide'>Aucune promotion au dernier relevé.</td></tr>";
+
+el("table-regardes").innerHTML = D.regardes.length
+  ? "<tr><th>Jeu</th><th class='n'>Spectateurs</th><th class='n'>Joueurs</th><th class='n'>Ratio</th></tr>" + D.regardes.map(r =>
+      `<tr><td>${esc(r.nom)}</td><td class="n">${fr.format(r.spectateurs)}</td><td class="n">${fr.format(r.joueurs)}</td><td class="n">${fr.format(r.ratio)}</td></tr>`).join("")
+  : "<tr><td class='vide'>Disponible dès que la collecte Twitch tourne.</td></tr>";
+
+const choix = el("choix-jeu");
+const appids = Object.keys(D.series).sort((a, b) => (D.noms[a] || a).localeCompare(D.noms[b] || b, "fr"));
+choix.innerHTML = appids.map(a => `<option value="${a}">${esc(D.noms[a] || a)}</option>`).join("");
+if (D.classement.length) choix.value = String(D.classement[0].appid);
+
+const ligne = (canvas, couleur, unite) => new Chart(canvas, {
+  type: "line", data: { labels: [], datasets: [{ data: [], borderColor: couleur, backgroundColor: couleur,
+    borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, spanGaps: true, tension: 0.2 }] },
+  options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+    scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
+              y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { callback: v => fr.format(v) },
+                   title: { display: true, text: unite } } },
+    plugins: { tooltip: { callbacks: { label: c => fr.format(c.parsed.y) + " " + unite } } } }
+});
+const gJoueurs = ligne(el("graphe-joueurs"), css("--series-1"), "joueurs");
+const gSpect = ligne(el("graphe-spectateurs"), css("--series-2"), "spectateurs");
+function afficher(appid) {
+  const s = D.series[appid]; if (!s) return;
+  gJoueurs.data.labels = s.jours; gJoueurs.data.datasets[0].data = s.joueurs; gJoueurs.update();
+  const aSpect = s.spectateurs.some(v => v != null);
+  el("cadre-spectateurs").style.display = aSpect ? "" : "none";
+  if (aSpect) { gSpect.data.labels = s.jours; gSpect.data.datasets[0].data = s.spectateurs; gSpect.update(); }
+}
+choix.addEventListener("change", e => afficher(e.target.value));
+if (appids.length) afficher(choix.value);
+</script>
+</body>
+</html>
