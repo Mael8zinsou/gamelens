@@ -36,7 +36,12 @@ URL_JETON = "https://id.twitch.tv/oauth2/token"
 URL_JEUX_TWITCH = "https://api.twitch.tv/helix/games"
 URL_STREAMS = "https://api.twitch.tv/helix/streams"
 TIMEOUT = 20
-PAUSE_PRIX = 1.6  # appdetails limite a environ 200 appels par 5 minutes
+PAUSE_PRIX = 1.6
+# Titres dont le nom Twitch differe du nom Steam.
+ALIAS_TWITCH = {
+    418240: "Shadow Tactics: Blades of the Shogun",
+    2114740: "Blasphemous II",
+}  # appdetails limite a environ 200 appels par 5 minutes
 
 COLONNES = {
     "joueurs": ["collected_at", "steam_appid", "player_count"],
@@ -150,19 +155,23 @@ def collecter_twitch(session: requests.Session, liste: list[dict], instant: str)
 
     # Resolution nom Steam -> identifiant Twitch, mise en cache dans data/.
     cache = json.loads(CACHE_TWITCH.read_text()) if CACHE_TWITCH.exists() else {}
-    manquants = [t for t in liste if str(t["steam_appid"]) not in cache]
+    # Les titres non resolus (None) sont retentes : un alias peut avoir ete ajoute.
+    manquants = [t for t in liste if not cache.get(str(t["steam_appid"]))]
     for i in range(0, len(manquants), 100):
         paquet = manquants[i : i + 100]
         reponse = session.get(
             URL_JEUX_TWITCH,
-            params=[("name", t["unified_name"]) for t in paquet],
+            params=[
+                ("name", ALIAS_TWITCH.get(t["steam_appid"], t["unified_name"])) for t in paquet
+            ],
             headers=entetes,
             timeout=TIMEOUT,
         )
         reponse.raise_for_status()
         par_nom = {j["name"].casefold(): j["id"] for j in reponse.json().get("data", [])}
         for t in paquet:
-            cache[str(t["steam_appid"])] = par_nom.get(t["unified_name"].casefold())
+            nom = ALIAS_TWITCH.get(t["steam_appid"], t["unified_name"])
+            cache[str(t["steam_appid"])] = par_nom.get(nom.casefold())
     CACHE_TWITCH.parent.mkdir(parents=True, exist_ok=True)
     CACHE_TWITCH.write_text(json.dumps(cache, indent=1, sort_keys=True))
 
