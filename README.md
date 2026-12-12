@@ -9,7 +9,7 @@
 ![Snowflake](https://img.shields.io/badge/Snowflake-Snowpark-29B5E8)
 ![dbt](https://img.shields.io/badge/dbt-1.8-FF694B)
 
-> Démo en ligne : à venir.
+> **Démo en ligne : [mael8zinsou.github.io/gamelens](https://mael8zinsou.github.io/gamelens/)**, mise à jour toutes les heures.
 
 ## En 30 secondes
 
