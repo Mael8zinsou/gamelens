@@ -107,6 +107,17 @@ def test_construire_classement_variation_promos(tmp_path, monkeypatch):
     assert d["regardes"] == []
 
 
+def test_resume_pour_le_portfolio(tmp_path, monkeypatch):
+    monkeypatch.setattr(construire_site, "DONNEES", tmp_path)
+    _jeu_de_donnees(tmp_path, jours=20)
+    r = construire_site.resume(construire_site.construire())
+    # Releves a 0 h et 12 h : les 24 dernieres heures en gardent deux par jeu.
+    assert r["releves_24h"] == 4
+    assert [t[1] for t in r["top8"]] == [2900, 500]
+    assert r["joueurs_total"] == 3400
+    assert set(r) == {"maj", "nb_titres", "joueurs_total", "releves_24h", "top8"}
+
+
 def test_pas_de_variation_sans_assez_d_historique(tmp_path, monkeypatch):
     monkeypatch.setattr(construire_site, "DONNEES", tmp_path)
     _jeu_de_donnees(tmp_path, jours=5)
