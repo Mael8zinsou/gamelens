@@ -13,9 +13,9 @@
 name: Demo
 
 on:
-  schedule:
-    - cron: "23 * * * *"   # joueurs et audience, toutes les heures
-    - cron: "47 5 * * *"   # prix, une fois par jour
+  # Lancé par un déclencheur externe (cron-job.org) via l'API workflow_dispatch :
+  # toutes les heures à la minute 23, et à 6 h 47 (Paris) avec prix=true.
+  # Le cron natif de GitHub Actions sautait la plupart des créneaux.
   workflow_dispatch:
     inputs:
       prix:
@@ -48,7 +48,7 @@ jobs:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: |
-          if [ "${{ github.event.schedule }}" = "47 5 * * *" ] || [ "${{ inputs.prix }}" = "true" ]; then
+          if [ "${{ inputs.prix }}" = "true" ]; then
             python demo/collecter.py --prix
           else
             python demo/collecter.py
