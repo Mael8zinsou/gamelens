@@ -1,6 +1,6 @@
 """Construit la page publique de GameLens a partir des CSV de `data/`.
 
-    python demo/construire_site.py            # ecrit site/index.html
+    python demo/construire_site.py            # ecrit site/index.html et site/resume.json
 
 La page est statique : les donnees agregees y sont embarquees en JSON, les
 graphiques sont dessines dans le navigateur. Aucune base, aucun serveur.
@@ -199,9 +199,28 @@ def construire() -> dict:
     }
 
 
+def resume(donnees: dict) -> dict:
+    """Petit resume lu en direct par le portfolio (mael8zinsou.github.io)."""
+    joueurs = lire_flux("joueurs")
+    releves_24h = 0
+    if not joueurs.empty:
+        fin = joueurs["collected_at"].max()
+        releves_24h = int((joueurs["collected_at"] > fin - pd.Timedelta(hours=24)).sum())
+    return {
+        "maj": donnees["maj"],
+        "nb_titres": donnees["nb_titres"],
+        "joueurs_total": donnees["joueurs_total"],
+        "releves_24h": releves_24h,
+        "top8": [[c["nom"], c["joueurs"]] for c in donnees["classement"][:8]],
+    }
+
+
 def main() -> int:
     donnees = construire()
     SORTIE.mkdir(exist_ok=True)
+    (SORTIE / "resume.json").write_text(
+        json.dumps(resume(donnees), ensure_ascii=False), encoding="utf-8"
+    )
     page = MODELE.read_text(encoding="utf-8").replace(
         "__DONNEES__", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
     )
