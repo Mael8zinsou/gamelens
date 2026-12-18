@@ -1,6 +1,6 @@
 """Construit la page publique de GameLens a partir des CSV de `data/`.
 
-    python demo/construire_site.py            # ecrit site/index.html et site/resume.json
+    python demo/construire_site.py            # ecrit site/index.html, site/en/index.html et site/resume.json
 
 La page est statique : les donnees agregees y sont embarquees en JSON, les
 graphiques sont dessines dans le navigateur. Aucune base, aucun serveur.
@@ -221,10 +221,13 @@ def main() -> int:
     (SORTIE / "resume.json").write_text(
         json.dumps(resume(donnees), ensure_ascii=False), encoding="utf-8"
     )
-    page = MODELE.read_text(encoding="utf-8").replace(
-        "__DONNEES__", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
-    )
-    (SORTIE / "index.html").write_text(page, encoding="utf-8")
+    modele = MODELE.read_text(encoding="utf-8")
+    donnees_json = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
+    # Une page par langue, meme modele : site/index.html (FR) et site/en/index.html.
+    for langue, dossier in (("fr", SORTIE), ("en", SORTIE / "en")):
+        dossier.mkdir(exist_ok=True)
+        page = modele.replace("__LANG__", langue).replace("__DONNEES__", donnees_json)
+        (dossier / "index.html").write_text(page, encoding="utf-8")
     print(
         f"site/index.html : {len(donnees['classement'])} jeux classes, "
         f"{donnees['nb_jours']} jours, {len(donnees['promos'])} promos"
