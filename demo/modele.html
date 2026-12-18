@@ -1,183 +1,271 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GameLens · Qui joue, qui regarde, à quel prix</title>
-<meta name="description" content="Suivi quotidien de 150 jeux indépendants sur Steam et Twitch : joueurs, audience, prix et promotions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-t="titre">GameLens · Maël Mike Zinsou</title>
+<meta name="description" data-t="desc" content="">
+<meta property="og:image" content="https://mael8zinsou.github.io/assets/apercu.png">
+<link rel="icon" href="/assets/avatar_512.png">
+<link rel="alternate" hreflang="fr" href="https://mael8zinsou.github.io/gamelens/">
+<link rel="alternate" hreflang="en" href="https://mael8zinsou.github.io/gamelens/en/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 <style>
-  :root {
-    color-scheme: light;
-    --surface-0: #f6f6f4; --surface-1: #ffffff; --bord: #e4e4e0;
-    --text-primary: #191919; --text-secondary: #666666; --grille: #ececec;
-    --series-1: #257de0; --series-2: #f47230;
-    --hausse: #008a17; --baisse: #c62828;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --surface-0: #111111; --surface-1: #191919; --bord: #2c2c2c;
-      --text-primary: #efefef; --text-secondary: #9c9c9c; --grille: #2a2a2a;
-      --series-1: #338ced; --series-2: #e76624;
-      --hausse: #0aac23; --baisse: #eb6263;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-         background: var(--surface-0); color: var(--text-primary); }
-  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
-  header h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--text-secondary); }
-  .maj { font-size: 13px; margin-top: 8px !important; }
-  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 24px 0; }
-  .tuile, section { background: var(--surface-1); border: 1px solid var(--bord); border-radius: 10px; }
-  .tuile { padding: 16px; }
-  .tuile .valeur { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .tuile .libelle { color: var(--text-secondary); font-size: 13px; }
-  section { padding: 20px; margin-bottom: 16px; }
-  section h2 { font-size: 17px; margin: 0 0 4px; }
-  section .aide { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
-  .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 800px) { .grille2 { grid-template-columns: 1fr; } }
-  .grille2 section { margin-bottom: 0; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--bord); font-size: 14px; }
-  th { color: var(--text-secondary); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  td.n, th.n { text-align: right; }
-  .hausse { color: var(--hausse); } .baisse { color: var(--baisse); }
-  .vide { color: var(--text-secondary); font-style: italic; }
-  select { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--bord);
-           background: var(--surface-1); color: var(--text-primary); margin-bottom: 12px; max-width: 100%; }
-  .cadre { position: relative; height: 260px; }
-  .cadre.haut { height: 460px; }
-  footer { color: var(--text-secondary); font-size: 13px; margin-top: 28px; }
-  footer a, header a { color: var(--series-1); }
-  details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+:root{color-scheme:dark;--bg:#070d1a;--ink:#efe6d2;--mute:#a9b3c2;--gold:#d9a441;--cop:#c07a45;--sil:#9fb6cc;--line:rgba(217,164,65,.28);--panel:rgba(9,16,32,.86);--up:#8fcf9e;--down:#e58f7a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 70% 0%,#132240 0%,#0a1224 45%,var(--bg) 100%) fixed;color:var(--ink);font:15.5px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sig{font:700 16px Cinzel,serif;letter-spacing:.08em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.sig b{color:var(--gold)}.sig img{width:32px;height:32px;border-radius:50%}
+header nav{display:flex;gap:8px;flex-wrap:wrap}header nav a{font:500 14px Manrope;color:var(--ink);border:1px solid var(--line);padding:8px 12px;text-decoration:none;border-radius:2px}
+header nav a:hover{border-color:var(--gold);color:var(--gold)}
+main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 40px}
+.kick{color:var(--sil);font-size:14px;margin:0}
+h1{font:600 clamp(32px,5vw,56px)/1.05 "Cormorant Garamond",serif;margin:.15em 0 .2em}
+h1 span{color:var(--gold)}
+.lead{color:var(--mute);max-width:72ch;margin:0}
+.maj{color:var(--sil);font-size:13.5px;margin:10px 0 0}
+.maj i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;box-shadow:0 0 0 0 rgba(217,164,65,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(217,164,65,0)}100%{box-shadow:0 0 0 0 rgba(217,164,65,0)}}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;margin:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tuile{padding:16px 18px}.tuile+.tuile{border-left:1px solid rgba(217,164,65,.14)}
+.tuile .valeur{font:600 40px/1 "Cormorant Garamond",serif;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.tuile .libelle{color:var(--mute);font-size:13px;margin-top:6px}
+section{border:1px solid var(--line);background:var(--panel);border-radius:2px;padding:20px;margin-bottom:18px}
+section h2{font:600 28px/1.1 "Cormorant Garamond",serif;margin:0 0 4px}
+section .aide{color:var(--mute);font-size:13.5px;margin:0 0 14px;max-width:80ch}
+.grille2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.grille2{grid-template-columns:1fr}.tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tuile+.tuile{border-left:0}.tuile .valeur{font-size:32px}}
+.grille2 section{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(217,164,65,.14);font-size:14px}
+th{color:var(--sil);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right}
+.hausse{color:var(--up)}.baisse{color:var(--down)}
+.vide{color:var(--mute);font-style:italic}
+select{font:500 14px Manrope;color:var(--ink);background:#0b1528;border:1px solid var(--line);padding:8px 10px;min-height:40px;border-radius:2px;margin-bottom:12px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;margin:0 0 12px 8px;vertical-align:top}
+.seg button{font:500 13.5px Manrope;color:var(--ink);background:transparent;border:0;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1205;font-weight:700}
+.cadre{position:relative;height:260px}.cadre.haut{height:460px}
+details{margin-top:12px}details summary{cursor:pointer;color:var(--sil);font-size:13.5px;font-weight:600}
+.tbl{max-height:420px;overflow:auto;margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:18px clamp(16px,4vw,40px);text-align:center}
+footer p{max-width:90ch;margin:4px auto}
+@media (prefers-reduced-motion:reduce){.maj i{animation:none}}
 </style>
 </head>
 <body>
+<header>
+  <a class="sig" id="lien-sig" href="/"><img src="/assets/avatar_512.png" alt="">Maël Mike <b>Zinsou</b></a>
+  <nav><a id="lien-retour" href="/#gamelens">← Portfolio</a><a href="https://github.com/Mael8zinsou/gamelens" target="_blank" rel="noopener">Code</a><a id="lien-langue" href="/gamelens/en/"></a></nav>
+</header>
 <main>
-  <header>
-    <h1>GameLens</h1>
-    <p>Qui joue, qui regarde, à quel prix : 150 jeux indépendants suivis chaque heure sur Steam et Twitch.</p>
-    <p class="maj" id="maj"></p>
-  </header>
+  <p class="kick" data-t="kick"></p>
+  <h1 data-t="h1" data-html></h1>
+  <p class="lead" data-t="lead"></p>
+  <p class="maj"><i aria-hidden="true"></i><span id="maj"></span></p>
 
   <div class="tuiles" id="tuiles"></div>
 
   <section>
-    <h2>Les plus joués en ce moment</h2>
-    <p class="aide">Joueurs connectés au dernier relevé. La variation compare la moyenne des 7 derniers jours aux 7 précédents.</p>
-    <div class="cadre haut"><canvas id="graphe-top" role="img" aria-label="Classement des 15 jeux les plus joués"></canvas></div>
-    <details><summary>Voir le tableau</summary><table id="table-top"></table></details>
+    <h2 data-t="topT"></h2>
+    <p class="aide" data-t="topA"></p>
+    <div class="cadre haut"><canvas id="graphe-top" role="img"></canvas></div>
+    <details><summary data-t="voirTable"></summary><div class="tbl"><table id="table-top"></table></div></details>
   </section>
 
   <section>
-    <h2>Évolution d'un jeu</h2>
-    <p class="aide">Moyenne journalière des joueurs Steam, puis de l'audience Twitch. Les trous correspondent aux jours sans collecte (la plateforme d'origine a tourné d'août à septembre 2026, la collecte horaire a repris le 12 décembre).</p>
-    <select id="choix-jeu" aria-label="Choisir un jeu"></select>
-    <div class="cadre"><canvas id="graphe-joueurs" role="img" aria-label="Joueurs par jour"></canvas></div>
-    <div class="cadre" id="cadre-spectateurs" style="margin-top:16px"><canvas id="graphe-spectateurs" role="img" aria-label="Spectateurs Twitch par jour"></canvas></div>
+    <h2 data-t="evoT"></h2>
+    <p class="aide" data-t="evoA"></p>
+    <select id="choix-jeu"></select><div class="seg" id="periode" role="group"><button data-v="recent" aria-pressed="true"></button><button data-v="tout" aria-pressed="false"></button></div>
+    <div class="cadre"><canvas id="graphe-joueurs" role="img"></canvas></div>
+    <div class="cadre" id="cadre-spectateurs" style="margin-top:16px"><canvas id="graphe-spectateurs" role="img"></canvas></div>
   </section>
 
   <div class="grille2">
     <section>
-      <h2>Promotions en cours</h2>
-      <p class="aide">Dernier prix relevé sur Steam France.</p>
+      <h2 data-t="promoT"></h2>
+      <p class="aide" data-t="promoA"></p>
       <table id="table-promos"></table>
     </section>
     <section>
-      <h2>Plus regardés que joués</h2>
-      <p class="aide">Spectateurs Twitch par joueur Steam, sur 7 jours. Un ratio élevé signale un jeu dont on parle plus qu'on n'y joue.</p>
+      <h2 data-t="regT"></h2>
+      <p class="aide" data-t="regA"></p>
       <table id="table-regardes"></table>
     </section>
   </div>
-
-  <footer>
-    Données : API publiques Steam et Twitch, collectées par GitHub Actions et publiées dans le dépôt.
-    Plateforme complète (Kafka, Airflow, Snowflake, dbt) et code : <a href="https://github.com/Mael8zinsou/gamelens">github.com/Mael8zinsou/gamelens</a>.
-    Réalisé par Maël Mike Zinsou.
-  </footer>
 </main>
+<footer><p data-t="pied" data-html></p></footer>
 
 <script>
 "use strict";
+{
+const LANG = "__LANG__";
 const D = __DONNEES__;
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fr = new Intl.NumberFormat("fr-FR");
+const T = {
+  fr: {
+    titre: "GameLens · Qui joue, qui regarde, à quel prix · Maël Mike Zinsou",
+    desc: "Suivi horaire de 150 jeux indépendants sur Steam et Twitch : joueurs, audience, prix et promotions.",
+    kick: "GameLens · démo en direct, relevés chaque heure",
+    h1: "Qui joue, qui regarde, <span>à quel prix</span> ?",
+    lead: "150 jeux indépendants suivis chaque heure sur Steam et Twitch. Les relevés sont collectés par GitHub Actions, versionnés dans le dépôt puis agrégés pour cette page.",
+    maj: "Dernier relevé : ", majVide: "Collecte en cours de démarrage.",
+    tuiles: ["jeux suivis", "joueurs connectés au dernier relevé", "jeux en promotion", "jours de relevés"],
+    topT: "Les plus joués en ce moment",
+    topA: "Joueurs connectés au dernier relevé. La variation compare la moyenne des 7 derniers jours aux 7 précédents.",
+    topAria: "Classement des 15 jeux les plus joués",
+    voirTable: "Voir le tableau complet",
+    evoT: "Évolution d'un jeu",
+    evoA: "Moyenne journalière des joueurs Steam, puis de l'audience Twitch. Les trous sont des jours sans collecte : la plateforme d'origine a tourné d'août à septembre 2026, la collecte horaire a repris le 12 décembre.",
+    choixAria: "Choisir un jeu", recent: "30 derniers jours", tout: "Tout l'historique", periode: "Période",
+    promoT: "Promotions en cours", promoA: "Dernier prix relevé sur Steam France.",
+    regT: "Plus regardés que joués",
+    regA: "Spectateurs Twitch par joueur Steam, sur 7 jours. Un ratio élevé signale un jeu dont on parle plus qu'on n'y joue.",
+    jeu: "Jeu", joueurs: "joueurs", Joueurs: "Joueurs", j7: "7 jours", prix: "Prix", remise: "Remise",
+    spectateurs: "spectateurs", Spectateurs: "Spectateurs", ratio: "Ratio",
+    aucunePromo: "Aucune promotion au dernier relevé.", twitchVide: "Disponible dès que la collecte Twitch tourne.",
+    pied: "Données : API publiques Steam et Twitch, collectées par GitHub Actions et publiées dans le dépôt. Plateforme complète (Kafka, Airflow, Snowflake, dbt) et code : <a href=\"https://github.com/Mael8zinsou/gamelens\" target=\"_blank\" rel=\"noopener\">github.com/Mael8zinsou/gamelens</a>. Réalisé par Maël Mike Zinsou.",
+    autre: "EN", autreLien: "/gamelens/en/", autreAria: "English version", retour: "/#gamelens", sig: "/", loc: "fr-FR"
+  },
+  en: {
+    titre: "GameLens · Who plays, who watches, at what price · Maël Mike Zinsou",
+    desc: "Hourly tracking of 150 indie games on Steam and Twitch: players, audience, prices and sales.",
+    kick: "GameLens · live demo, updated every hour",
+    h1: "Who plays, who watches, <span>at what price</span>?",
+    lead: "150 indie games tracked every hour on Steam and Twitch. Readings are collected by GitHub Actions, versioned in the repository, then aggregated for this page.",
+    maj: "Latest reading: ", majVide: "Collection is starting up.",
+    tuiles: ["games tracked", "players online at the latest reading", "games on sale", "days of readings"],
+    topT: "Most played right now",
+    topA: "Players online at the latest reading. The change compares the last 7 days' average with the previous 7.",
+    topAria: "Ranking of the 15 most played games",
+    voirTable: "Show the full table",
+    evoT: "One game over time",
+    evoA: "Daily average of Steam players, then Twitch viewers. Gaps are days without collection: the original platform ran from August to September 2026, and hourly collection resumed on 12 December.",
+    choixAria: "Choose a game", recent: "Last 30 days", tout: "Full history", periode: "Period",
+    promoT: "Current sales", promoA: "Latest price on Steam France.",
+    regT: "More watched than played",
+    regA: "Twitch viewers per Steam player over 7 days. A high ratio flags a game people talk about more than they play.",
+    jeu: "Game", joueurs: "players", Joueurs: "Players", j7: "7 days", prix: "Price", remise: "Discount",
+    spectateurs: "viewers", Spectateurs: "Viewers", ratio: "Ratio",
+    aucunePromo: "No sale at the latest reading.", twitchVide: "Available once Twitch collection runs.",
+    pied: "Data: public Steam and Twitch APIs, collected by GitHub Actions and published in the repository. Full platform (Kafka, Airflow, Snowflake, dbt) and code: <a href=\"https://github.com/Mael8zinsou/gamelens\" target=\"_blank\" rel=\"noopener\">github.com/Mael8zinsou/gamelens</a>. Built by Maël Mike Zinsou.",
+    autre: "FR", autreLien: "/gamelens/", autreAria: "Version française", retour: "/en/#gamelens", sig: "/en/", loc: "en-GB"
+  }
+}[LANG];
+
 const el = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat(T.loc);
+const na = v => nf.format(v).replace(/[\u202f\u00a0]/g, " ");
+document.title = T.titre;
+document.querySelector('meta[name=description]').content = T.desc;
+for (const n of document.querySelectorAll("[data-t]")) {
+  if (n.tagName === "TITLE" || n.tagName === "META") continue;
+  if (n.hasAttribute("data-html")) n.innerHTML = T[n.dataset.t]; else n.textContent = T[n.dataset.t];
+}
+const lg = el("lien-langue");
+lg.textContent = T.autre; lg.href = T.autreLien; lg.setAttribute("aria-label", T.autreAria);
+lg.hreflang = LANG === "fr" ? "en" : "fr"; lg.lang = lg.hreflang;
+el("lien-retour").href = T.retour; el("lien-sig").href = T.sig;
+el("graphe-top").setAttribute("aria-label", T.topAria);
+el("choix-jeu").setAttribute("aria-label", T.choixAria);
 
 el("maj").textContent = D.maj
-  ? "Dernier relevé : " + new Date(D.maj).toLocaleString("fr-FR", {dateStyle: "long", timeStyle: "short"})
-  : "Collecte en cours de démarrage.";
+  ? T.maj + new Date(D.maj).toLocaleString(T.loc, {dateStyle: "long", timeStyle: "short"})
+  : T.majVide;
 
-const tuiles = [
-  [fr.format(D.nb_titres), "jeux suivis"],
-  [fr.format(D.joueurs_total), "joueurs connectés au dernier relevé"],
-  [fr.format(D.promos.length), "jeux en promotion"],
-  [fr.format(D.nb_jours), "jours de relevés"],
-];
-el("tuiles").innerHTML = tuiles.map(([v, l]) =>
-  `<div class="tuile"><div class="valeur">${v}</div><div class="libelle">${l}</div></div>`).join("");
+const vals = [D.nb_titres, D.joueurs_total, D.promos.length, D.nb_jours];
+el("tuiles").innerHTML = vals.map((v, i) =>
+  `<div class="tuile"><div class="valeur">${nf.format(v)}</div><div class="libelle">${T.tuiles[i]}</div></div>`).join("");
 
-Chart.defaults.font.family = "system-ui, -apple-system, 'Segoe UI', sans-serif";
-Chart.defaults.color = css("--text-secondary");
-Chart.defaults.borderColor = css("--grille");
+const C = {gold: "#d9a441", sil: "#9fb6cc", cop: "#c07a45", ink: "#efe6d2", mute: "#a9b3c2", grid: "rgba(217,164,65,.12)"};
+Chart.defaults.font.family = "Manrope, system-ui, sans-serif";
+Chart.defaults.color = C.mute;
+Chart.defaults.borderColor = C.grid;
 Chart.defaults.plugins.legend.display = false;
+Object.assign(Chart.defaults.plugins.tooltip, {backgroundColor: "rgba(9,16,32,.95)", borderColor: "rgba(217,164,65,.4)", borderWidth: 1, titleColor: C.ink, bodyColor: C.ink, padding: 10, cornerRadius: 2, displayColors: false});
 
 const variation = v => v == null ? "" :
-  `<span class="${v >= 0 ? "hausse" : "baisse"}">${v >= 0 ? "▲" : "▼"} ${fr.format(Math.abs(v))} %</span>`;
+  `<span class="${v >= 0 ? "hausse" : "baisse"}">${v >= 0 ? "▲" : "▼"} ${nf.format(Math.abs(v))} %</span>`;
 
 const premiers = D.classement.slice(0, 15);
-new Chart(el("graphe-top"), {
+const ctx = el("graphe-top").getContext("2d");
+const degrade = ctx.createLinearGradient(0, 0, 900, 0);
+degrade.addColorStop(0, "rgba(217,164,65,.35)"); degrade.addColorStop(1, C.gold);
+new Chart(ctx, {
   type: "bar",
-  data: { labels: premiers.map(j => j.nom), datasets: [{ data: premiers.map(j => j.joueurs),
-    backgroundColor: css("--series-1"), borderRadius: 4, barPercentage: 0.7, categoryPercentage: 0.9 }] },
-  options: { indexAxis: "y", maintainAspectRatio: false,
-    scales: { x: { grid: { color: css("--grille") }, ticks: { callback: v => fr.format(v) } },
-              y: { grid: { display: false }, ticks: { color: css("--text-primary") } } },
-    plugins: { tooltip: { callbacks: { label: c => fr.format(c.parsed.x) + " joueurs" } } } }
+  data: {labels: premiers.map(j => j.nom), datasets: [{data: premiers.map(j => j.joueurs),
+    backgroundColor: degrade, hoverBackgroundColor: "#f0c46a", borderRadius: 4, barPercentage: 0.62, categoryPercentage: 0.9}]},
+  options: {indexAxis: "y", maintainAspectRatio: false,
+    scales: {x: {grid: {color: C.grid}, ticks: {callback: v => na(v)}},
+             y: {grid: {display: false}, ticks: {color: C.ink}}},
+    plugins: {tooltip: {callbacks: {label: c => na(c.parsed.x) + " " + T.joueurs}}}}
 });
-el("table-top").innerHTML = "<tr><th>Jeu</th><th class='n'>Joueurs</th><th class='n'>7 jours</th></tr>" +
-  D.classement.map(j => `<tr><td>${esc(j.nom)}</td><td class="n">${fr.format(j.joueurs)}</td><td class="n">${variation(j.variation)}</td></tr>`).join("");
+el("table-top").innerHTML = `<tr><th>${T.jeu}</th><th class='n'>${T.Joueurs}</th><th class='n'>${T.j7}</th></tr>` +
+  D.classement.map(j => `<tr><td>${esc(j.nom)}</td><td class="n">${nf.format(j.joueurs)}</td><td class="n">${variation(j.variation)}</td></tr>`).join("");
 
 el("table-promos").innerHTML = D.promos.length
-  ? "<tr><th>Jeu</th><th class='n'>Prix</th><th class='n'>Remise</th></tr>" + D.promos.slice(0, 12).map(p =>
-      `<tr><td>${esc(p.nom)}</td><td class="n">${p.prix.toLocaleString("fr-FR", {style: "currency", currency: "EUR"})}</td><td class="n">−${p.remise} %</td></tr>`).join("")
-  : "<tr><td class='vide'>Aucune promotion au dernier relevé.</td></tr>";
+  ? `<tr><th>${T.jeu}</th><th class='n'>${T.prix}</th><th class='n'>${T.remise}</th></tr>` + D.promos.slice(0, 12).map(p =>
+      `<tr><td>${esc(p.nom)}</td><td class="n">${p.prix.toLocaleString(T.loc, {style: "currency", currency: "EUR"})}</td><td class="n">−${p.remise} %</td></tr>`).join("")
+  : `<tr><td class='vide'>${T.aucunePromo}</td></tr>`;
 
 el("table-regardes").innerHTML = D.regardes.length
-  ? "<tr><th>Jeu</th><th class='n'>Spectateurs</th><th class='n'>Joueurs</th><th class='n'>Ratio</th></tr>" + D.regardes.map(r =>
-      `<tr><td>${esc(r.nom)}</td><td class="n">${fr.format(r.spectateurs)}</td><td class="n">${fr.format(r.joueurs)}</td><td class="n">${fr.format(r.ratio)}</td></tr>`).join("")
-  : "<tr><td class='vide'>Disponible dès que la collecte Twitch tourne.</td></tr>";
+  ? `<tr><th>${T.jeu}</th><th class='n'>${T.Spectateurs}</th><th class='n'>${T.Joueurs}</th><th class='n'>${T.ratio}</th></tr>` + D.regardes.map(r =>
+      `<tr><td>${esc(r.nom)}</td><td class="n">${nf.format(r.spectateurs)}</td><td class="n">${nf.format(r.joueurs)}</td><td class="n">${nf.format(r.ratio)}</td></tr>`).join("")
+  : `<tr><td class='vide'>${T.twitchVide}</td></tr>`;
 
 const choix = el("choix-jeu");
-const appids = Object.keys(D.series).sort((a, b) => (D.noms[a] || a).localeCompare(D.noms[b] || b, "fr"));
-choix.innerHTML = appids.map(a => `<option value="${a}">${esc(D.noms[a] || a)}</option>`).join("");
+const appids = Object.keys(D.series).sort((a, b) => (D.noms[a] || a).localeCompare(D.noms[b] || b, LANG));
+choix.innerHTML = appids.map(a => `<option value="${esc(a)}">${esc(D.noms[a] || a)}</option>`).join("");
 if (D.classement.length) choix.value = String(D.classement[0].appid);
 
-const ligne = (canvas, couleur, unite) => new Chart(canvas, {
-  type: "line", data: { labels: [], datasets: [{ data: [], borderColor: couleur, backgroundColor: couleur,
-    borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: false, tension: 0.2 }] },
-  options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-    scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-              y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { callback: v => fr.format(v) },
-                   title: { display: true, text: unite } } },
-    plugins: { tooltip: { callbacks: { label: c => fr.format(c.parsed.y) + " " + unite } } } }
-});
-const gJoueurs = ligne(el("graphe-joueurs"), css("--series-1"), "joueurs");
-const gSpect = ligne(el("graphe-spectateurs"), css("--series-2"), "spectateurs");
+const jourCourt = d => new Date(d + "T12:00:00").toLocaleDateString(T.loc, {day: "numeric", month: "short"});
+const ligne = (canvas, couleur, unite) => {
+  const g = canvas.getContext("2d"), f = g.createLinearGradient(0, 0, 0, 260);
+  f.addColorStop(0, couleur + "55"); f.addColorStop(1, couleur + "00");
+  return new Chart(g, {
+    type: "line", data: {labels: [], datasets: [{data: [], borderColor: couleur, backgroundColor: f, fill: true,
+      borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, pointBackgroundColor: couleur, spanGaps: false, tension: 0.25}]},
+    options: {maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, callback(v) { return jourCourt(this.getLabelForValue(v)); }}},
+               y: {beginAtZero: true, grid: {color: C.grid}, ticks: {callback: v => na(v)},
+                   title: {display: true, text: unite, color: C.sil}}},
+      plugins: {tooltip: {callbacks: {title: c => jourCourt(c[0].label), label: c => na(c.parsed.y) + " " + unite}}}}
+  });
+};
+const gJoueurs = ligne(el("graphe-joueurs"), C.gold, T.joueurs);
+const gSpect = ligne(el("graphe-spectateurs"), C.sil, T.spectateurs);
+let periode = "recent";
+const per = el("periode"); per.setAttribute("aria-label", T.periode);
+for (const b of per.querySelectorAll("button")) {
+  b.textContent = T[b.dataset.v];
+  b.addEventListener("click", () => {
+    periode = b.dataset.v;
+    for (const x of per.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+    afficher(choix.value);
+  });
+}
 function afficher(appid) {
   const s = D.series[appid]; if (!s) return;
-  gJoueurs.data.labels = s.jours; gJoueurs.data.datasets[0].data = s.joueurs; gJoueurs.update();
-  const aSpect = s.spectateurs.some(v => v != null);
+  // Récent : 30 derniers jours, en partant du premier jour relevé de cette fenêtre.
+  let n = periode === "recent" ? Math.max(0, s.jours.length - 30) : 0;
+  if (periode === "recent") while (n < s.jours.length - 1 && s.joueurs[n] == null && s.spectateurs[n] == null) n++;
+  const jours = s.jours.slice(n), jo = s.joueurs.slice(n), sp = s.spectateurs.slice(n);
+  gJoueurs.data.labels = jours; gJoueurs.data.datasets[0].data = jo; gJoueurs.update();
+  const aSpect = sp.some(v => v != null);
   el("cadre-spectateurs").style.display = aSpect ? "" : "none";
-  if (aSpect) { gSpect.data.labels = s.jours; gSpect.data.datasets[0].data = s.spectateurs; gSpect.update(); }
+  if (aSpect) { gSpect.data.labels = jours; gSpect.data.datasets[0].data = sp; gSpect.update(); }
 }
 choix.addEventListener("change", e => afficher(e.target.value));
 if (appids.length) afficher(choix.value);
+}
 </script>
 </body>
 </html>
